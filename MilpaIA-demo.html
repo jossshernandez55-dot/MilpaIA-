@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MilpaIA — Demo</title>
+<style>
+  :root{
+    --verde-oscuro:#1B5E20;
+    --verde:#2E7D32;
+    --verde-claro:#66BB6A;
+    --verde-pálido:#E8F5E9;
+    --amarillo:#FBC02D;
+    --amarillo-claro:#FFF9C4;
+    --amarillo-oscuro:#F9A825;
+    --blanco:#FFFFFF;
+    --fondo:#F7F8F3;
+    --texto:#1C1C1C;
+    --texto2:#5F6B5F;
+    --hint:#9CA39C;
+    --borde:#E0E4DC;
+    --error:#D32F2F;
+    --exito:#388E3C;
+    --info:#1976D2;
+    --warn:#F57C00;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{
+    font-family:'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    background:#dfe6da;
+    color:var(--texto);
+    height:100%;
+  }
+
+  body{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    padding:24px;
+  }
+
+  /* ---------- Marco de teléfono ---------- */
+  .phone{
+    width:390px;
+    height:844px;
+    background:var(--fondo);
+    border-radius:46px;
+    box-shadow: 0 30px 70px rgba(20,40,20,0.35), 0 0 0 12px #14171a, 0 0 0 14px #2a2e33;
+    position:relative;
+    overflow:hidden;
+  }
+  .notch{
+    position:absolute;
+    top:0; left:50%;
+    transform:translateX(-50%);
+    width:120px; height:28px;
+    background:#14171a;
+    border-radius:0 0 18px 18px;
+    z-index:50;
+  }
+  .screen{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    opacity:0;
+    visibility:hidden;
+    transform:translateX(16px);
+    transition:opacity .28s ease, transform .28s ease;
+  }
+  .screen.activa{
+    opacity:1;
+    visibility:visible;
+    transform:translateX(0);
+    z-index:10;
+  }
+  .screen-scroll{
+    flex:1;
+    overflow-y:auto;
+    -ms-overflow-style:none;
+    scrollbar-width:none;
+  }
+  .screen-scroll::-webkit-scrollbar{display:none;}
+
+  /* ---------- Tipografía ---------- */
+  h1,h2,h3{font-weight:700; letter-spacing:-0.01em;}
+  .titulo-xl{font-size:26px; font-weight:700;}
+  .titulo-lg{font-size:20px; font-weight:700;}
+  .titulo-md{font-size:16px; font-weight:600;}
+  .texto-sec{color:var(--texto2); font-size:13.5px; line-height:1.5;}
+  .texto-hint{color:var(--hint); font-size:12px;}
+
+  /* ---------- Botones ---------- */
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    width:100%;
+    height:52px;
+    border-radius:16px;
+    border:none;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    transition:transform .12s ease, filter .15s ease;
+    font-family:inherit;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primario{background:var(--verde-oscuro); color:#fff;}
+  .btn-primario:hover{filter:brightness(1.08);}
+  .btn-outline{background:transparent; color:var(--verde-oscuro); border:1.5px solid var(--verde-oscuro);}
+  .btn-texto{background:none; color:var(--verde-oscuro); font-weight:600; font-size:14px; border:none; cursor:pointer; font-family:inherit;}
+  .btn-amarillo{background:var(--amarillo-oscuro); color:#1C1C1C;}
+
+  /* ---------- Inputs ---------- */
+  .campo{margin-bottom:14px;}
+  .campo label{display:block; font-size:12.5px; color:var(--texto2); margin-bottom:6px; font-weight:500;}
+  .campo-input{
+    width:100%;
+    height:50px;
+    border:1px solid var(--borde);
+    border-radius:14px;
+    padding:0 16px;
+    font-size:14.5px;
+    background:#fff;
+    font-family:inherit;
+    outline:none;
+    transition:border-color .15s ease;
+  }
+  .campo-input:focus{border-color:var(--verde-oscuro); border-width:1.5px;}
+
+  /* ---------- Logo MilpaIA ---------- */
+  .logo-circulo{
+    width:84px; height:84px;
+    border-radius:50%;
+    background:linear-gradient(135deg, var(--verde-oscuro), var(--verde));
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 10px 24px rgba(27,94,32,0.35);
+  }
+  .logo-mazorca{width:42px; height:64px; position:relative;}
+  .logo-mazorca .cuerpo{
+    width:100%; height:100%;
+    background:var(--amarillo);
+    border-radius:50%/35%;
+  }
+  .logo-mazorca .grano{
+    position:absolute;
+    width:7px; height:7px;
+    background:var(--amarillo-oscuro);
+    border-radius:50%;
+  }
+  .logo-mazorca .hoja{
+    position:absolute;
+    width:22px; height:38px;
+    background:var(--verde-claro);
+    border-radius:0 100% 0 100%;
+    left:-12px; top:6px;
+    transform:rotate(-12deg);
+  }
+
+  /* ---------- Splash ---------- */
+  #pantalla-splash{
+    background:linear-gradient(180deg, var(--verde-oscuro), var(--verde) 55%, var(--verde-claro));
+    align-items:center; justify-content:center; text-align:center;
+    gap:18px;
+  }
+  #pantalla-splash .logo-circulo{width:120px;height:120px;}
+  #pantalla-splash .logo-mazorca{width:60px;height:90px;}
+  #pantalla-splash h1{color:#fff; font-size:32px; margin-top:18px;}
+  #pantalla-splash p{color:var(--amarillo-claro); font-size:13px; padding:0 50px; margin-top:6px;}
+  .splash-spinner{
+    width:26px; height:26px;
+    border:3px solid rgba(255,255,255,0.3);
+    border-top-color:#fff;
+    border-radius:50%;
+    animation:girar 0.9s linear infinite;
+    margin-top:30px;
+  }
+  @keyframes girar{to{transform:rotate(360deg);}}
+
+  /* ---------- Bienvenida ---------- */
+  #pantalla-bienvenida{background:#fff; padding:0; text-align:center;}
+  .campo-ilustracion{height:140px; margin:18px 0;}
+  .bienvenida-botones{display:flex; flex-direction:column; gap:12px; padding-bottom:6px;}
+
+  /* ---------- Auth ---------- */
+  .auth-header{display:flex; align-items:center; padding:18px 20px 6px;}
+  .auth-back{width:36px;height:36px;border-radius:50%;border:none;background:var(--verde-pálido);color:var(--verde-oscuro);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .auth-body{padding:8px 28px 28px; overflow-y:auto; flex:1;}
+  .divider-row{display:flex; align-items:center; gap:10px; margin:18px 0;}
+  .divider-row hr{flex:1; border:none; border-top:1px solid var(--borde);}
+  .divider-row span{font-size:12px; color:var(--hint);}
+  .error-msg{background:#fdecea; color:var(--error); font-size:12.5px; padding:10px 14px; border-radius:10px; margin-bottom:14px; display:none;}
+  .error-msg.mostrar{display:block;}
+
+  /* ---------- Home / header ---------- */
+  .home-header{
+    background:linear-gradient(135deg, var(--verde-oscuro), var(--verde));
+    border-radius:0 0 28px 28px;
+    padding:46px 20px 26px;
+    color:#fff;
+  }
+  .home-header-top{display:flex; justify-content:space-between; align-items:flex-start;}
+  .home-saludo small{color:rgba(255,255,255,0.7); font-size:13px;}
+  .home-saludo h2{color:#fff; font-size:21px; margin-top:2px;}
+  .icon-btn{
+    width:38px;height:38px;border-radius:50%;border:none;background:rgba(255,255,255,0.18);
+    color:#fff;font-size:17px;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;
+  }
+  .badge-noti{
+    position:absolute; top:-3px; right:-3px;
+    background:var(--amarillo);
+    color:#1C1C1C;
+    font-size:9px; font-weight:700;
+    min-width:16px; height:16px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .clima-resumen{
+    margin-top:18px;
+    background:rgba(255,255,255,0.16);
+    border-radius:16px;
+    padding:12px 16px;
+    display:flex; align-items:center; gap:10px;
+    font-size:13.5px;
+  }
+  .clima-resumen .temp{font-weight:700; font-size:16px;}
+  .clima-resumen .desc{margin-left:auto; opacity:0.9;}
+
+  .home-cuerpo{padding:20px 16px 90px;}
+  .seccion-titulo{font-size:16px; font-weight:700; margin-bottom:14px;}
+  .grid-tarjetas{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .tarjeta{
+    background:#fff;
+    border:1px solid var(--borde);
+    border-radius:18px;
+    padding:14px;
+    cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .tarjeta:hover{transform:translateY(-2px); box-shadow:0 8px 18px rgba(20,40,20,0.08);}
+  .tarjeta:active{transform:scale(0.97);}
+  .tarjeta-icono{
+    width:38px;height:38px;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px; margin-bottom:10px;
+  }
+  .tarjeta h4{font-size:13.5px; font-weight:600; margin-bottom:2px;}
+  .tarjeta p{font-size:11.5px; color:var(--texto2); line-height:1.3;}
+
+  /* ---------- Bottom nav ---------- */
+  .bottom-nav{
+    position:absolute; left:0; right:0; bottom:0;
+    background:#fff;
+    border-top:1px solid var(--borde);
+    display:flex;
+    padding:8px 4px 18px;
+    z-index:40;
+  }
+  .nav-item{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+    background:none; border:none; cursor:pointer; font-family:inherit;
+    color:var(--hint); font-size:10.5px; padding:6px 0;
+  }
+  .nav-item .nav-ico{font-size:19px;}
+  .nav-item.activo{color:var(--verde-oscuro); font-weight:600;}
+
+  /* ---------- App bar genérico (subpáginas) ---------- */
+  .appbar{
+    display:flex; align-items:center; gap:12px;
+    padding:46px 16px 14px;
+    background:var(--fondo);
+  }
+  .appbar h3{font-size:18px;}
+  .appbar-accion{margin-left:auto; font-size:13px; color:var(--verde-oscuro); font-weight:600; cursor:pointer; background:none; border:none; font-family:inherit;}
+  .contenido-sub{padding:4px 18px 100px; overflow-y:auto; flex:1;}
+
+  /* ---------- Chat IA ---------- */
+  .chat-area{flex:1; overflow-y:auto; padding:16px;}
+  .burbuja{max-width:78%; padding:11px 15px; border-radius:16px; font-size:13.5px; line-height:1.45; margin-bottom:12px;}
+  .burbuja-asistente{background:#fff; border:1px solid var(--borde); border-bottom-left-radius:4px;}
+  .burbuja-usuario{background:var(--verde-oscuro); color:#fff; border-bottom-right-radius:4px; margin-left:auto;}
+  .burbuja-escuchar{font-size:11px; color:var(--verde-oscuro); margin-top:6px; cursor:pointer; display:flex; align-items:center; gap:4px;}
+  .chat-escribiendo{display:flex; gap:4px; padding:14px 18px; background:#fff; border:1px solid var(--borde); border-radius:16px; width:fit-content;}
+  .chat-escribiendo span{width:6px;height:6px;border-radius:50%;background:var(--verde-oscuro);animation:rebote 1.1s infinite ease-in-out;}
+  .chat-escribiendo span:nth-child(2){animation-delay:.15s;}
+  .chat-escribiendo span:nth-child(3){animation-delay:.3s;}
+  @keyframes rebote{0%,80%,100%{transform:translateY(0);opacity:.4;}40%{transform:translateY(-4px);opacity:1;}}
+  .chat-input-bar{
+    display:flex; align-items:center; gap:8px;
+    padding:10px 12px 18px;
+    border-top:1px solid var(--borde);
+    background:#fff;
+  }
+  .chat-input-bar input{
+    flex:1; height:42px; border-radius:22px; border:1px solid var(--borde);
+    padding:0 16px; font-size:13.5px; font-family:inherit; outline:none;
+  }
+  .chat-input-bar input:focus{border-color:var(--verde-oscuro);}
+  .icon-round{
+    width:40px;height:40px;border-radius:50%;border:none;cursor:pointer;
+    display:flex;align-items:center;justify-content:center; font-size:16px;
+  }
+  .icon-round.mic{background:none; color:var(--verde-oscuro);}
+  .icon-round.mic.escuchando{color:var(--error);}
+  .icon-round.enviar{background:var(--verde-oscuro); color:#fff;}
+  .sugerencias-chat{display:flex; gap:8px; padding:0 16px 12px; overflow-x:auto;}
+  .chip-sugerencia{
+    white-space:nowrap; background:var(--verde-pálido); color:var(--verde-oscuro);
+    font-size:12px; padding:8px 14px; border-radius:20px; border:none; cursor:pointer; font-family:inherit;
+  }
+
+  /* ---------- Diagnóstico ---------- */
+  .img-zona{
+    height:240px; border-radius:20px; border:1px solid var(--borde); background:#fff;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:10px; color:var(--hint); overflow:hidden; position:relative;
+  }
+  .img-zona img{width:100%; height:100%; object-fit:cover;}
+  .fila-botones{display:flex; gap:12px; margin-top:16px;}
+  .fila-botones .btn{flex:1;}
+  .resultado-diag{background:#fff; border:1px solid var(--borde); border-radius:20px; padding:18px; margin-top:18px;}
+  .resultado-cab{display:flex; gap:12px; align-items:flex-start;}
+  .resultado-icono{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+  .resultado-recom{margin-top:6px; font-size:13px; display:flex; gap:8px; align-items:flex-start; margin-bottom:8px;}
+  .analizando-caja{display:flex; flex-direction:column; align-items:center; gap:10px; padding:18px;}
+  .barra-progreso{width:100%; height:6px; background:var(--verde-pálido); border-radius:4px; overflow:hidden;}
+  .barra-progreso-rel{height:100%; width:0%; background:var(--verde-oscuro); transition:width 1.6s ease;}
+
+  /* ---------- Clima ---------- */
+  .clima-card-principal{
+    background:linear-gradient(135deg, var(--verde-oscuro), var(--verde));
+    border-radius:24px; padding:26px; text-align:center; color:#fff;
+  }
+  .clima-card-principal .temp-grande{font-size:54px; font-weight:700; margin:6px 0 2px;}
+  .detalle-grid{display:flex; gap:8px; margin-top:18px;}
+  .detalle-item{flex:1; background:#fff; border:1px solid var(--borde); border-radius:16px; padding:14px 6px; text-align:center;}
+  .detalle-item .valor{font-weight:700; font-size:14px; margin-top:4px;}
+  .detalle-item .label{font-size:10.5px; color:var(--texto2);}
+  .alerta-clima{background:var(--amarillo-claro); border:1px solid var(--amarillo); border-radius:14px; padding:12px 14px; font-size:13px; display:flex; gap:10px; margin-bottom:10px; align-items:flex-start;}
+  .fila-pronostico{display:flex; align-items:center; background:#fff; border:1px solid var(--borde); border-radius:14px; padding:11px 16px; margin-bottom:8px; font-size:13px;}
+  .fila-pronostico .dia{flex:2; font-weight:500; text-transform:capitalize;}
+  .fila-pronostico .lluvia{flex:1; color:var(--info); font-size:12px;}
+  .fila-pronostico .temps{font-weight:600;}
+
+  /* ---------- Parcelas ---------- */
+  .resumen-parcelas{background:linear-gradient(135deg, var(--verde-oscuro), var(--verde)); border-radius:20px; padding:18px; display:flex; color:#fff; margin-bottom:16px;}
+  .resumen-parcelas > div{flex:1; text-align:center;}
+  .resumen-parcelas .num{font-size:20px; font-weight:700;}
+  .resumen-parcelas .lbl{font-size:11px; opacity:0.8;}
+  .divisor-vert{width:1px; background:rgba(255,255,255,0.25);}
+  .tarjeta-parcela{display:flex; gap:14px; background:#fff; border:1px solid var(--borde); border-radius:18px; padding:14px; margin-bottom:12px; cursor:pointer;}
+  .foto-parcela{width:64px;height:64px;border-radius:14px;background:var(--verde-pálido); display:flex;align-items:center;justify-content:center; font-size:22px; flex-shrink:0;}
+  .info-parcela{flex:1;}
+  .info-parcela h4{font-size:14.5px; font-weight:700;}
+  .chip-estado{font-size:10px; font-weight:600; padding:5px 10px; border-radius:20px; align-self:flex-start; height:fit-content;}
+  .fab{
+    position:absolute; right:18px; bottom:96px; width:56px;height:56px;border-radius:50%;
+    background:var(--verde-oscuro); color:#fff; border:none; font-size:24px; cursor:pointer;
+    box-shadow:0 8px 18px rgba(27,94,32,0.4); z-index:30;
+  }
+
+  /* ---------- Mercado ---------- */
+  .info-banner{background:var(--amarillo-claro); border-radius:14px; padding:12px 14px; font-size:12px; margin-bottom:14px; display:flex; gap:10px;}
+  .fila-precio{display:flex; align-items:center; background:#fff; border:1px solid var(--borde); border-radius:16px; padding:14px; margin-bottom:10px; gap:12px;}
+  .icono-precio{width:46px;height:46px;border-radius:13px;background:var(--verde-pálido);display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .precio-info{flex:1;}
+  .precio-info h4{font-size:14px; font-weight:700;}
+  .precio-info span{font-size:11.5px; color:var(--texto2);}
+  .precio-num{text-align:right;}
+  .precio-num .monto{font-weight:700; font-size:13.5px;}
+  .tendencia{font-size:11.5px; font-weight:600; display:flex; align-items:center; justify-content:flex-end; gap:3px;}
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:absolute; bottom:100px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:#1C1C1C; color:#fff; padding:11px 20px; border-radius:12px; font-size:12.5px;
+    opacity:0; transition:opacity .25s ease, transform .25s ease; z-index:80; white-space:nowrap;
+  }
+  .toast.mostrar{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  /* ---------- Panel lateral de info (fuera del teléfono) ---------- */
+  .panel-info{
+    width:300px;
+    color:#2c3a2c;
+  }
+  .panel-info h2{font-size:19px; color:var(--verde-oscuro); margin-bottom:10px;}
+  .panel-info p{font-size:13.5px; line-height:1.6; margin-bottom:14px; color:#46553f;}
+  .panel-info .nota{
+    background:#fff; border-left:4px solid var(--amarillo-oscuro); border-radius:8px;
+    padding:12px 14px; font-size:12.5px; line-height:1.5; color:#46553f;
+  }
+  .envoltura{display:flex; gap:46px; align-items:center;}
+  @media (max-width:760px){
+    .panel-info{display:none;}
+    .phone{transform:scale(0.88);}
+  }
+</style>
+</head>
+<body>
+
+<div class="envoltura">
+
+  <div class="phone">
+    <div class="notch"></div>
+
+    <!-- ============ SPLASH ============ -->
+    <div class="screen activa" id="pantalla-splash">
+      <div class="logo-circulo"><div class="logo-mazorca"><div class="hoja"></div><div class="cuerpo"></div></div></div>
+      <h1>MilpaIA</h1>
+      <p>La inteligencia artificial al servicio del campo</p>
+      <div class="splash-spinner"></div>
+    </div>
+
+    <!-- ============ BIENVENIDA ============ -->
+    <div class="screen" id="pantalla-bienvenida">
+      <div style="flex:1; display:flex; flex-direction:column; padding:50px 28px 30px; text-align:center;">
+        <div style="flex:0.7"></div>
+        <div class="logo-circulo" style="width:90px;height:90px; margin:0 auto;"><div class="logo-mazorca" style="width:46px;height:70px;"><div class="hoja"></div><div class="cuerpo"></div></div></div>
+        <svg class="campo-ilustracion" viewBox="0 0 400 150" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FFF9C4"/><stop offset="100%" stop-color="#FFFFFF"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="98" fill="url(#cielo)"/>
+          <circle cx="320" cy="34" r="20" fill="#FBC02D"/>
+          <rect y="98" width="400" height="52" fill="#E8F5E9"/>
+        </svg>
+        <h1 style="color:var(--verde-oscuro); font-size:28px;">MilpaIA</h1>
+        <p class="texto-sec" style="margin-top:8px;">La inteligencia artificial al servicio del campo</p>
+        <div style="flex:1"></div>
+        <div class="bienvenida-botones">
+          <button class="btn btn-primario" onclick="ir('login')">Iniciar sesión</button>
+          <button class="btn btn-outline" onclick="ir('registro')">Crear cuenta</button>
+          <button class="btn-texto" style="margin-top:6px;" onclick="entrarInvitado()">Entrar como invitado</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ LOGIN ============ -->
+    <div class="screen" id="pantalla-login">
+      <div class="auth-header"><button class="auth-back" onclick="ir('bienvenida')">‹</button></div>
+      <div class="auth-body">
+        <div class="logo-circulo" style="width:60px;height:60px; margin:0 auto 18px;"><div class="logo-mazorca" style="width:30px;height:46px;"><div class="hoja"></div><div class="cuerpo"></div></div></div>
+        <h2 class="titulo-xl">Bienvenido de nuevo</h2>
+        <p class="texto-sec" style="margin:6px 0 22px;">Inicia sesión para continuar cuidando tu cultivo.</p>
+        <div class="error-msg" id="error-login">Correo o contraseña incorrectos.</div>
+        <div class="campo">
+          <label>Correo electrónico</label>
+          <input class="campo-input" id="login-correo" type="email" placeholder="tucorreo@ejemplo.com">
+        </div>
+        <div class="campo">
+          <label>Contraseña</label>
+          <input class="campo-input" id="login-pass" type="password" placeholder="••••••••">
+        </div>
+        <div style="text-align:right; margin-bottom:6px;"><button class="btn-texto" style="font-size:12.5px;" onclick="ir('recuperar')">¿Olvidaste tu contraseña?</button></div>
+        <button class="btn btn-primario" style="margin-top:10px;" onclick="loginDemo()">Iniciar sesión</button>
+        <div class="divider-row"><hr><span>o continúa con</span><hr></div>
+        <button class="btn btn-outline" onclick="loginGoogleDemo()">🟢 Continuar con Google</button>
+        <div style="text-align:center; margin-top:22px; font-size:13px;">
+          <span class="texto-sec">¿No tienes cuenta?</span>
+          <button class="btn-texto" onclick="ir('registro')">Crear cuenta</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ REGISTRO ============ -->
+    <div class="screen" id="pantalla-registro">
+      <div class="auth-header"><button class="auth-back" onclick="ir('bienvenida')">‹</button><h3 style="margin-left:8px;">Crear cuenta</h3></div>
+      <div class="auth-body">
+        <h2 class="titulo-xl">Únete a MilpaIA</h2>
+        <p class="texto-sec" style="margin:6px 0 20px;">Crea tu cuenta y empieza a recibir asistencia inteligente para tu cultivo.</p>
+        <div class="campo"><label>Nombre completo</label><input class="campo-input" placeholder="Tu nombre"></div>
+        <div class="campo"><label>Correo electrónico</label><input class="campo-input" type="email" placeholder="tucorreo@ejemplo.com"></div>
+        <div class="campo"><label>Contraseña</label><input class="campo-input" type="password" placeholder="Mínimo 6 caracteres"></div>
+        <div class="campo"><label>Confirmar contraseña</label><input class="campo-input" type="password" placeholder="••••••••"></div>
+        <button class="btn btn-primario" style="margin-top:8px;" onclick="loginDemo()">Crear cuenta</button>
+        <div style="text-align:center; margin-top:20px; font-size:13px;">
+          <span class="texto-sec">¿Ya tienes cuenta?</span>
+          <button class="btn-texto" onclick="ir('login')">Inicia sesión</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ RECUPERAR PASSWORD ============ -->
+    <div class="screen" id="pantalla-recuperar">
+      <div class="auth-header"><button class="auth-back" onclick="ir('login')">‹</button><h3 style="margin-left:8px;">Recuperar contraseña</h3></div>
+      <div class="auth-body" id="recuperar-form">
+        <div style="font-size:46px; margin-bottom:6px;">🔑</div>
+        <h2 class="titulo-xl">¿Olvidaste tu contraseña?</h2>
+        <p class="texto-sec" style="margin:8px 0 22px;">Ingresa tu correo electrónico y te enviaremos un enlace para restablecerla.</p>
+        <div class="campo"><label>Correo electrónico</label><input class="campo-input" id="recuperar-correo" type="email" placeholder="tucorreo@ejemplo.com"></div>
+        <button class="btn btn-primario" style="margin-top:10px;" onclick="enviarRecuperacion()">Enviar enlace</button>
+      </div>
+    </div>
+
+    <!-- ============ HOME (tabs) ============ -->
+    <div class="screen" id="pantalla-home">
+      <div class="screen-scroll" id="tab-inicio">
+        <div class="home-header">
+          <div class="home-header-top">
+            <div class="home-saludo"><small>Hola,</small><h2 id="nombre-usuario">Agricultor</h2></div>
+            <button class="icon-btn" onclick="ir('notificaciones')">🔔<span class="badge-noti">3</span></button>
+          </div>
+          <div class="clima-resumen">🌡️ <span class="temp">24°C</span> 💧 58% <span class="desc">Parcialmente nublado</span></div>
+        </div>
+        <div class="home-cuerpo">
+          <div class="seccion-titulo">Herramientas para tu campo</div>
+          <div class="grid-tarjetas">
+            <div class="tarjeta" onclick="irTab('clima')">
+              <div class="tarjeta-icono" style="background:#FFF3CD; color:#F9A825;">☀️</div>
+              <h4>Clima actual</h4><p>24°C • Parcialmente nublado</p>
+            </div>
+            <div class="tarjeta" onclick="irTab('parcelas')">
+              <div class="tarjeta-icono" style="background:#E8F5E9; color:#2E7D32;">🌱</div>
+              <h4>Estado del cultivo</h4><p>3 parcelas activas</p>
+            </div>
+            <div class="tarjeta" onclick="irTab('chat')">
+              <div class="tarjeta-icono" style="background:#E3F2FD; color:#1976D2;">🤖</div>
+              <h4>Consultar IA</h4><p>Pregunta sobre tu cultivo</p>
+            </div>
+            <div class="tarjeta" onclick="ir('diagnostico')">
+              <div class="tarjeta-icono" style="background:#FDECEA; color:#D32F2F;">📷</div>
+              <h4>Detectar enfermedades</h4><p>Analiza una foto del cultivo</p>
+            </div>
+            <div class="tarjeta" onclick="ir('mercado')">
+              <div class="tarjeta-icono" style="background:#FFF8E1; color:#F9A825;">📈</div>
+              <h4>Precios del mercado</h4><p>Tendencias actualizadas</p>
+            </div>
+            <div class="tarjeta" onclick="ir('biblioteca')">
+              <div class="tarjeta-icono" style="background:#E8F5E9; color:#1B5E20;">📚</div>
+              <h4>Biblioteca agrícola</h4><p>Cultivos, plagas y manejo</p>
+            </div>
+            <div class="tarjeta" onclick="irTab('parcelas')">
+              <div class="tarjeta-icono" style="background:#E8F5E9; color:#43A047;">🗺️</div>
+              <h4>Mis parcelas</h4><p>Registra y administra</p>
+            </div>
+            <div class="tarjeta" onclick="ir('calendario')">
+              <div class="tarjeta-icono" style="background:#E3F2FD; color:#1976D2;">📅</div>
+              <h4>Calendario agrícola</h4><p>Siembra, riego y cosecha</p>
+            </div>
+            <div class="tarjeta" onclick="ir('historial')">
+              <div class="tarjeta-icono" style="background:#F3F3F3; color:#5F6B5F;">🕓</div>
+              <h4>Historial</h4><p>Consultas y diagnósticos</p>
+            </div>
+            <div class="tarjeta" onclick="ir('notificaciones')">
+              <div class="tarjeta-icono" style="background:#FFF3E0; color:#F57C00;">🔔</div>
+              <h4>Alertas</h4><p>3 sin leer</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Asistente -->
+      <div class="screen-scroll" id="tab-chat" style="display:none;">
+        <div class="appbar"><h3>Asistente IA</h3><button class="appbar-accion" onclick="reiniciarChat()">↻ Nueva</button></div>
+        <div class="chat-area" id="chat-mensajes"></div>
+        <div class="sugerencias-chat">
+          <button class="chip-sugerencia" onclick="enviarSugerencia('Mis hojas de maíz tienen manchas amarillas')">Manchas amarillas</button>
+          <button class="chip-sugerencia" onclick="enviarSugerencia('¿Cuándo debo fertilizar el maíz?')">Fertilización</button>
+          <button class="chip-sugerencia" onclick="enviarSugerencia('¿Cómo controlo el gusano cogollero?')">Gusano cogollero</button>
+        </div>
+        <div class="chat-input-bar">
+          <button class="icon-round mic" id="btn-mic" onclick="alternarMic()">🎙️</button>
+          <input type="text" id="chat-input" placeholder="Escribe tu pregunta..." onkeydown="if(event.key==='Enter')enviarChat()">
+          <button class="icon-round enviar" onclick="enviarChat()">➤</button>
+        </div>
+      </div>
+
+      <!-- Tab Parcelas -->
+      <div class="screen-scroll" id="tab-parcelas" style="display:none;">
+        <div class="appbar"><h3>Mis parcelas</h3></div>
+        <div class="contenido-sub" style="padding-top:0;">
+          <div class="resumen-parcelas">
+            <div><div class="num">3</div><div class="lbl">Parcelas</div></div>
+            <div class="divisor-vert"></div>
+            <div><div class="num">7.8 ha</div><div class="lbl">Superficie total</div></div>
+          </div>
+          <div class="tarjeta-parcela" onclick="mostrarToast('Parcela: El Roble · Maíz · 3.2 ha')">
+            <div class="foto-parcela">🌽</div>
+            <div class="info-parcela">
+              <h4>Parcela El Roble</h4>
+              <div class="texto-sec">Maíz · 3.2 ha</div>
+              <div class="texto-hint">Siembra: 12/03/2026</div>
+            </div>
+            <span class="chip-estado" style="background:#E8F5E9; color:#388E3C;">Bueno</span>
+          </div>
+          <div class="tarjeta-parcela" onclick="mostrarToast('Parcela: La Esperanza · Frijol · 2.1 ha')">
+            <div class="foto-parcela">🫘</div>
+            <div class="info-parcela">
+              <h4>Parcela La Esperanza</h4>
+              <div class="texto-sec">Frijol · 2.1 ha</div>
+              <div class="texto-hint">Siembra: 02/04/2026</div>
+            </div>
+            <span class="chip-estado" style="background:#FFF8E1; color:#F9A825;">Regular</span>
+          </div>
+          <div class="tarjeta-parcela" onclick="mostrarToast('Parcela: Las Flores · Tomate · 2.5 ha')">
+            <div class="foto-parcela">🍅</div>
+            <div class="info-parcela">
+              <h4>Parcela Las Flores</h4>
+              <div class="texto-sec">Tomate · 2.5 ha</div>
+              <div class="texto-hint">Siembra: 28/02/2026</div>
+            </div>
+            <span class="chip-estado" style="background:#E8F5E9; color:#388E3C;">Excelente</span>
+          </div>
+        </div>
+        <button class="fab" onclick="mostrarToast('Formulario: nueva parcela')">+</button>
+      </div>
+
+      <!-- Tab Clima -->
+      <div class="screen-scroll" id="tab-clima" style="display:none;">
+        <div class="appbar"><h3>Clima</h3></div>
+        <div class="contenido-sub" style="padding-top:0;">
+          <div class="clima-card-principal">
+            <div style="font-size:13px; opacity:0.8;">Tu ubicación</div>
+            <div class="temp-grande">24°C</div>
+            <div>Parcialmente nublado</div>
+            <div style="font-size:12px; opacity:0.75; margin-top:4px;">Sensación térmica 25°C</div>
+          </div>
+          <div class="detalle-grid">
+            <div class="detalle-item">💧<div class="valor">58%</div><div class="label">Humedad</div></div>
+            <div class="detalle-item">🌬️<div class="valor">14 km/h</div><div class="label">Viento</div></div>
+            <div class="detalle-item">☔<div class="valor">35%</div><div class="label">Lluvia</div></div>
+          </div>
+          <div class="seccion-titulo" style="margin-top:22px;">Alertas para tus actividades</div>
+          <div class="alerta-clima">⚠️ Alta probabilidad de lluvia por la tarde: considera posponer la fumigación.</div>
+          <div class="seccion-titulo" style="margin-top:18px;">Pronóstico de 7 días</div>
+          <div id="pronostico-lista"></div>
+        </div>
+      </div>
+
+      <!-- Tab Perfil -->
+      <div class="screen-scroll" id="tab-perfil" style="display:none;">
+        <div class="appbar"><h3>Perfil</h3></div>
+        <div class="contenido-sub" style="padding-top:0; text-align:center;">
+          <div style="width:84px;height:84px;border-radius:50%;background:var(--verde-pálido); display:flex; align-items:center; justify-content:center; font-size:34px; margin:0 auto 12px;">🧑‍🌾</div>
+          <h3 class="titulo-lg" id="perfil-nombre">Agricultor</h3>
+          <div class="texto-sec" id="perfil-correo">agricultor@correo.com</div>
+          <div class="seccion-titulo" style="text-align:left; margin-top:26px;">Estadísticas de producción</div>
+          <div style="display:flex; gap:12px; margin-bottom:22px;">
+            <div class="detalle-item" style="flex:1;">🌱<div class="valor">3</div><div class="label">Parcelas registradas</div></div>
+            <div class="detalle-item" style="flex:1;">📐<div class="valor">7.8 ha</div><div class="label">Superficie total</div></div>
+          </div>
+          <div style="text-align:left;">
+            <div class="tarjeta-parcela" style="padding:13px 16px;" onclick="ir('notificaciones')"><div style="flex:1; font-size:13.5px;">🔔 Notificaciones</div>›</div>
+            <div class="tarjeta-parcela" style="padding:13px 16px;" onclick="ir('calendario')"><div style="flex:1; font-size:13.5px;">📅 Calendario agrícola</div>›</div>
+            <div class="tarjeta-parcela" style="padding:13px 16px;" onclick="ir('historial')"><div style="flex:1; font-size:13.5px;">🕓 Historial</div>›</div>
+            <div class="tarjeta-parcela" style="padding:13px 16px;" onclick="mostrarToast('Centro de ayuda próximamente')"><div style="flex:1; font-size:13.5px;">❓ Ayuda y soporte</div>›</div>
+          </div>
+          <button class="btn btn-outline" style="border-color:var(--error); color:var(--error); margin-top:16px;" onclick="cerrarSesionDemo()">Cerrar sesión</button>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="nav-item activo" data-tab="inicio" onclick="irTab('inicio')"><span class="nav-ico">🏠</span>Inicio</button>
+        <button class="nav-item" data-tab="chat" onclick="irTab('chat')"><span class="nav-ico">🤖</span>Asistente</button>
+        <button class="nav-item" data-tab="parcelas" onclick="irTab('parcelas')"><span class="nav-ico">🌱</span>Parcelas</button>
+        <button class="nav-item" data-tab="clima" onclick="irTab('clima')"><span class="nav-ico">☁️</span>Clima</button>
+        <button class="nav-item" data-tab="perfil" onclick="irTab('perfil')"><span class="nav-ico">👤</span>Perfil</button>
+      </div>
+    </div>
+
+    <!-- ============ DIAGNÓSTICO ============ -->
+    <div class="screen" id="pantalla-diagnostico">
+      <div class="appbar"><button class="auth-back" onclick="ir('home')">‹</button><h3>Diagnóstico por imagen</h3></div>
+      <div class="contenido-sub" style="padding-top:0;">
+        <h2 class="titulo-lg">Detecta enfermedades, plagas o deficiencias</h2>
+        <p class="texto-sec" style="margin:6px 0 18px;">Toma una foto clara de la planta afectada para obtener un diagnóstico con inteligencia artificial.</p>
+        <div class="img-zona" id="diag-zona">
+          <div style="font-size:40px;">📷</div>
+          <div>Ninguna imagen seleccionada</div>
+        </div>
+        <div class="fila-botones" id="diag-botones-inicial">
+          <button class="btn btn-primario" onclick="simularFoto()">📷 Tomar foto</button>
+          <button class="btn btn-outline" onclick="simularFoto()">🖼️ Galería</button>
+        </div>
+        <div id="diag-botones-analizar" style="display:none; margin-top:16px;">
+          <button class="btn btn-primario" onclick="analizarImagen()">🔍 Analizar con IA</button>
+          <div style="text-align:center; margin-top:8px;"><button class="btn-texto" onclick="resetDiagnostico()">Elegir otra imagen</button></div>
+        </div>
+        <div id="diag-resultado"></div>
+      </div>
+    </div>
+
+    <!-- ============ MERCADO ============ -->
+    <div class="screen" id="pantalla-mercado">
+      <div class="appbar"><button class="auth-back" onclick="ir('home')">‹</button><h3>Mercado</h3></div>
+      <div class="contenido-sub" style="padding-top:0;">
+        <div class="info-banner">ℹ️ Precios de referencia actualizados periódicamente. Pueden variar según región y calidad.</div>
+        <div id="lista-precios"></div>
+      </div>
+    </div>
+
+    <!-- ============ BIBLIOTECA ============ -->
+    <div class="screen" id="pantalla-biblioteca">
+      <div class="appbar"><button class="auth-back" onclick="ir('home')">‹</button><h3>Biblioteca agrícola</h3></div>
+      <div class="contenido-sub" style="padding-top:0;">
+        <input class="campo-input" placeholder="Buscar cultivo, plaga o enfermedad..." style="margin-bottom:14px;">
+        <div id="lista-articulos"></div>
+      </div>
+    </div>
+
+    <!-- ============ CALENDARIO ============ -->
+    <div class="screen" id="pantalla-calendario">
+      <div class="appbar"><button class="auth-back" onclick="ir('home')">‹</button><h3>Calendario agrícola</h3></div>
+      <div class="contenido-sub" style="padding-top:0;">
+        <div class="seccion-titulo">Actividades de esta semana</div>
+        <div id="lista-eventos"></div>
+        <button class="btn btn-primario" style="margin-top:16px;" onclick="mostrarToast('Formulario: nueva actividad')">+ Nueva actividad</button>
+      </div>
+    </div>
+
+    <!-- ============ HISTORIAL ============ -->
+    <div class="screen" id="pantalla-historial">
+      <div class="appbar"><button class="auth-back" onclick="ir('home')">‹</button><h3>Historial</h3></div>
+      <div class="contenido-sub" style="padding-top:0;">
+        <div class="seccion-titulo">Consultas IA</div>
+        <div class="tarjeta-parcela"><div class="foto-parcela">🤖</div><div class="info-parcela"><h4>Manchas amarillas en hojas de maíz</h4><div class="texto-hint">18/06/2026 · 14:22</div></div></div>
+        <div class="tarjeta-parcela"><div class="foto-parcela">🤖</div><div class="info-parcela"><h4>¿Cuándo debo fertilizar el maíz?</h4><div class="texto-hint">15/06/2026 · 09:10</div></div></div>
+        <div class="seccion-titulo" style="margin-top:18px;">Diagnósticos por imagen</div>
+        <div class="tarjeta-parcela"><div class="foto-parcela">🌽</div><div class="info-parcela"><h4>Roya del maíz (moderada)</h4><div class="texto-hint">14/06/2026 · 17:40</div></div></div>
+      </div>
+    </div>
+
+    <!-- ============ NOTIFICACIONES ============ -->
+    <div class="screen" id="pantalla-notificaciones">
+      <div class="appbar"><button class="auth-back" onclick="ir('home')">‹</button><h3>Notificaciones</h3><button class="appbar-accion" onclick="marcarTodasLeidas()">Marcar todas</button></div>
+      <div class="contenido-sub" style="padding-top:0;" id="lista-notificaciones"></div>
+    </div>
+
+  </div>
+
+  <div class="panel-info">
+    <h2>Demo interactiva de MilpaIA</h2>
+    <p>Esto es una simulación navegable en HTML/CSS/JS de las pantallas de la app, hecha con los mismos textos, paleta de colores y flujo que definimos en el proyecto Flutter.</p>
+    <p>Pruébala: inicia sesión (cualquier dato funciona), explora el menú de Inicio, escribe en el Asistente IA, simula tomar una foto en Diagnóstico, y navega entre pestañas abajo.</p>
+    <div class="nota">⚠️ Esta demo no se conecta a Firebase ni a ninguna IA real — todo aquí son datos de ejemplo para mostrar la experiencia visual. La app real (Flutter) sí ejecuta esa lógica de verdad.</div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- Navegación entre pantallas ---------------- */
+function ir(nombre){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('activa'));
+  document.getElementById('pantalla-' + nombre).classList.add('activa');
+}
+
+function irTab(tab){
+  ir('home');
+  document.querySelectorAll('#pantalla-home .screen-scroll').forEach(s => s.style.display = 'none');
+  document.getElementById('tab-' + tab).style.display = 'block';
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('activo'));
+  document.querySelector('.nav-item[data-tab="'+tab+'"]').classList.add('activo');
+}
+
+function mostrarToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('mostrar');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=> t.classList.remove('mostrar'), 2200);
+}
+
+/* ---------------- Splash -> Bienvenida ---------------- */
+setTimeout(()=> ir('bienvenida'), 2400);
+
+/* ---------------- Auth demo ---------------- */
+function loginDemo(){
+  const correo = document.getElementById('login-correo')?.value || '';
+  const nombre = correo.split('@')[0] || 'Agricultor';
+  document.getElementById('nombre-usuario').textContent = nombre ? capitalizar(nombre) : 'Agricultor';
+  document.getElementById('perfil-nombre').textContent = nombre ? capitalizar(nombre) : 'Agricultor';
+  document.getElementById('perfil-correo').textContent = correo || 'agricultor@correo.com';
+  irHomeInicial();
+}
+function loginGoogleDemo(){ mostrarToast('Simulando inicio con Google...'); setTimeout(loginDemo, 700); }
+function entrarInvitado(){
+  document.getElementById('nombre-usuario').textContent = 'Invitado';
+  document.getElementById('perfil-nombre').textContent = 'Invitado';
+  document.getElementById('perfil-correo').textContent = '';
+  irHomeInicial();
+}
+function enviarRecuperacion(){
+  const correo = document.getElementById('recuperar-correo').value || 'tu correo';
+  document.getElementById('recuperar-form').innerHTML = `
+    <div style="font-size:46px; margin-bottom:6px;">📨</div>
+    <h2 class="titulo-xl">Correo enviado</h2>
+    <p class="texto-sec" style="margin:8px 0 22px;">Revisa la bandeja de entrada de <b>${correo}</b> y sigue las instrucciones para restablecer tu contraseña.</p>
+    <button class="btn btn-primario" onclick="ir('login')">Volver al inicio de sesión</button>
+  `;
+}
+function cerrarSesionDemo(){ ir('bienvenida'); }
+function capitalizar(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+
+function irHomeInicial(){
+  ir('home');
+  irTab('inicio');
+}
+
+/* ---------------- Chat IA ---------------- */
+const respuestasIA = {
+  default: "Gracias por tu pregunta. Para darte un diagnóstico preciso, cuéntame: ¿en qué etapa está tu cultivo y qué síntomas observas exactamente (color, ubicación en la planta, qué tan extendido está)?",
+  manchas: "Las manchas amarillas en hojas de maíz suelen indicar **deficiencia de nitrógeno** o el inicio de **roya del maíz**, sobre todo si son anaranjadas en el envés.\n\nRecomendaciones:\n• Revisa el envés de la hoja: si hay pústulas naranjas, es roya.\n• Si las manchas son uniformes y empiezan desde la punta, es probable deficiencia de nitrógeno.\n• Aplica una fertilización nitrogenada fraccionada si descartas la enfermedad.\n• Si es roya, usa variedades resistentes y considera un fungicida preventivo si el clima es húmedo.",
+  fertilizar: "El maíz tiene su mayor demanda de nitrógeno entre los **30 y 60 días después de la siembra**.\n\nRecomendaciones:\n• Fracciona el nitrógeno en 2-3 aplicaciones: siembra, desarrollo vegetativo y antes de floración.\n• El fósforo es clave en las primeras 3 semanas para el desarrollo de raíz.\n• Un análisis de suelo te dará las dosis exactas para tu parcela.",
+  gusano: "El gusano cogollero es de las plagas más dañinas del maíz en la región.\n\nRecomendaciones:\n• Revisa el cogollo de las plantas cada semana durante las primeras 6 semanas.\n• Usa control biológico con Trichogramma si el monitoreo es temprano.\n• En infestaciones severas, aplica un insecticida específico siguiendo la etiqueta.\n• Las variedades resistentes reducen mucho el daño desde el inicio."
+};
+
+function agregarBurbuja(texto, tipo, esVoz){
+  const area = document.getElementById('chat-mensajes');
+  const div = document.createElement('div');
+  div.className = 'burbuja ' + (tipo === 'usuario' ? 'burbuja-usuario' : 'burbuja-asistente');
+  let html = '';
+  if(esVoz) html += '<div style="font-size:10.5px; opacity:.7; margin-bottom:3px;">🎙️ Mensaje de voz</div>';
+  html += texto.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+  div.innerHTML = html;
+  if(tipo === 'asistente'){
+    const escuchar = document.createElement('div');
+    escuchar.className = 'burbuja-escuchar';
+    escuchar.innerHTML = '🔊 Escuchar';
+    escuchar.onclick = () => leerEnVozAlta(texto);
+    div.appendChild(escuchar);
+  }
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+}
+
+function leerEnVozAlta(texto){
+  if('speechSynthesis' in window){
+    const u = new SpeechSynthesisUtterance(texto.replace(/\*\*/g,''));
+    u.lang = 'es-MX'; u.rate = 0.95;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }
+}
+
+function respuestaPara(texto){
+  const t = texto.toLowerCase();
+  if(t.includes('mancha') || t.includes('amarilla')) return respuestasIA.manchas;
+  if(t.includes('fertiliz')) return respuestasIA.fertilizar;
+  if(t.includes('gusano') || t.includes('cogollero') || t.includes('plaga')) return respuestasIA.gusano;
+  return respuestasIA.default;
+}
+
+function enviarChat(esVoz){
+  const input = document.getElementById('chat-input');
+  const texto = input.value.trim();
+  if(!texto) return;
+  agregarBurbuja(texto, 'usuario', esVoz);
+  input.value = '';
+  mostrarEscribiendo();
+  setTimeout(()=>{
+    quitarEscribiendo();
+    agregarBurbuja(respuestaPara(texto), 'asistente');
+  }, 1100);
+}
+
+function enviarSugerencia(texto){
+  document.getElementById('chat-input').value = texto;
+  enviarChat();
+}
+
+function mostrarEscribiendo(){
+  const area = document.getElementById('chat-mensajes');
+  const div = document.createElement('div');
+  div.className = 'chat-escribiendo';
+  div.id = 'escribiendo-indicador';
+  div.innerHTML = '<span></span><span></span><span></span>';
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+}
+function quitarEscribiendo(){
+  document.getElementById('escribiendo-indicador')?.remove();
+}
+
+function reiniciarChat(){
+  document.getElementById('chat-mensajes').innerHTML = '';
+  agregarBurbuja('¡Hola! Soy tu asistente agrícola con IA. Puedes preguntarme sobre plagas, enfermedades, fertilización, riego o cualquier duda sobre tus cultivos. ¿En qué puedo ayudarte hoy?', 'asistente');
+}
+
+let escuchando = false;
+function alternarMic(){
+  escuchando = !escuchando;
+  const btn = document.getElementById('btn-mic');
+  btn.classList.toggle('escuchando', escuchando);
+  const input = document.getElementById('chat-input');
+  if(escuchando){
+    input.placeholder = 'Escuchando...';
+    setTimeout(()=>{
+      if(!escuchando) return;
+      escuchando = false;
+      btn.classList.remove('escuchando');
+      input.placeholder = 'Escribe tu pregunta...';
+      input.value = '¿Cómo controlo el gusano cogollero?';
+      enviarChat(true);
+    }, 1800);
+  } else {
+    input.placeholder = 'Escribe tu pregunta...';
+  }
+}
+
+/* ---------------- Diagnóstico por imagen ---------------- */
+function simularFoto(){
+  const zona = document.getElementById('diag-zona');
+  zona.innerHTML = '<img src="https://images.unsplash.com/photo-1623211524797-535f3eb1d36d?w=500&q=80" alt="Hoja de maíz">';
+  document.getElementById('diag-botones-inicial').style.display = 'none';
+  document.getElementById('diag-botones-analizar').style.display = 'block';
+  document.getElementById('diag-resultado').innerHTML = '';
+}
+function resetDiagnostico(){
+  document.getElementById('diag-zona').innerHTML = '<div style="font-size:40px;">📷</div><div>Ninguna imagen seleccionada</div>';
+  document.getElementById('diag-botones-inicial').style.display = 'flex';
+  document.getElementById('diag-botones-analizar').style.display = 'none';
+  document.getElementById('diag-resultado').innerHTML = '';
+}
+function analizarImagen(){
+  const cont = document.getElementById('diag-resultado');
+  cont.innerHTML = `<div class="resultado-diag analizando-caja">
+      <div style="font-size:13px; color:var(--texto2);">Analizando imagen con IA...</div>
+      <div class="barra-progreso"><div class="barra-progreso-rel" id="barra"></div></div>
+    </div>`;
+  setTimeout(()=> document.getElementById('barra').style.width = '100%', 50);
+  setTimeout(()=>{
+    cont.innerHTML = `
+      <div class="resultado-diag">
+        <div class="resultado-cab">
+          <div class="resultado-icono" style="background:#FFF3E0; color:#F57C00;">🦠</div>
+          <div>
+            <div style="font-weight:700; font-size:16px;">Roya del maíz</div>
+            <div style="font-size:12px; color:#F57C00; font-weight:600;">Severidad moderada · Confianza 87%</div>
+          </div>
+        </div>
+        <p class="texto-sec" style="margin-top:14px;">Se observan pústulas de color naranja en el envés de las hojas, características de la roya del maíz. Esta condición se favorece con humedad relativa alta y temperaturas entre 16-25°C.</p>
+        <div style="font-weight:600; font-size:14px; margin-top:14px; margin-bottom:8px;">Recomendaciones</div>
+        <div class="resultado-recom">✅ Usa variedades resistentes en la próxima siembra.</div>
+        <div class="resultado-recom">✅ Mejora la ventilación entre plantas ajustando la densidad de siembra.</div>
+        <div class="resultado-recom">✅ Aplica un fungicida preventivo si el clima sigue húmedo.</div>
+        <div class="resultado-recom">✅ Monitorea semanalmente el resto de la parcela.</div>
+      </div>`;
+  }, 1700);
+}
+
+/* ---------------- Clima: pronóstico generado ---------------- */
+const dias = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const pronosticoDemo = [
+  {max:27,min:18,lluvia:35,desc:'Parcialmente nublado'},
+  {max:25,min:17,lluvia:60,desc:'Lluvias dispersas'},
+  {max:23,min:16,lluvia:75,desc:'Lluvia moderada'},
+  {max:26,min:18,lluvia:20,desc:'Soleado'},
+  {max:28,min:19,lluvia:10,desc:'Soleado'},
+  {max:27,min:18,lluvia:25,desc:'Parcialmente nublado'},
+  {max:24,min:17,lluvia:50,desc:'Nublado'},
+];
+function renderPronostico(){
+  const cont = document.getElementById('pronostico-lista');
+  cont.innerHTML = pronosticoDemo.map((d,i)=>`
+    <div class="fila-pronostico">
+      <div class="dia">${dias[i]}</div>
+      <div class="lluvia">💧 ${d.lluvia}%</div>
+      <div class="temps">${d.max}° / ${d.min}°</div>
+    </div>`).join('');
+}
+renderPronostico();
+
+/* ---------------- Mercado ---------------- */
+const preciosDemo = [
+  {producto:'Maíz blanco', icono:'🌽', precio:6850, cambio:2.3, tendencia:'alza'},
+  {producto:'Maíz amarillo', icono:'🌽', precio:6420, cambio:-1.1, tendencia:'baja'},
+  {producto:'Frijol negro', icono:'🫘', precio:18500, cambio:0.4, tendencia:'alza'},
+  {producto:'Trigo', icono:'🌾', precio:7100, cambio:0.0, tendencia:'estable'},
+  {producto:'Sorgo', icono:'🌿', precio:5300, cambio:-2.8, tendencia:'baja'},
+  {producto:'Aguacate Hass', icono:'🥑', precio:34500, cambio:0.9, tendencia:'alza'},
+];
+function renderPrecios(){
+  const cont = document.getElementById('lista-precios');
+  cont.innerHTML = preciosDemo.map(p=>{
+    const color = p.tendencia==='alza' ? 'var(--exito)' : (p.tendencia==='baja' ? 'var(--error)' : 'var(--texto2)');
+    const flecha = p.tendencia==='alza' ? '▲' : (p.tendencia==='baja' ? '▼' : '▬');
+    return `<div class="fila-precio">
+      <div class="icono-precio">${p.icono}</div>
+      <div class="precio-info"><h4>${p.producto}</h4><span>Mercado nacional</span></div>
+      <div class="precio-num">
+        <div class="monto">$${p.precio.toLocaleString()} / ton</div>
+        <div class="tendencia" style="color:${color};">${flecha} ${Math.abs(p.cambio).toFixed(1)}%</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+renderPrecios();
+
+/* ---------------- Biblioteca ---------------- */
+const articulosDemo = [
+  {icono:'🌱', color:'#2E7D32', titulo:'Cultivo de maíz: guía completa', resumen:'Preparación del suelo, siembra y ciclo de desarrollo.'},
+  {icono:'🐛', color:'#D32F2F', titulo:'Gusano cogollero', resumen:'Identificación, ciclo de vida y manejo integrado.'},
+  {icono:'🦠', color:'#F57C00', titulo:'Roya del maíz', resumen:'Síntomas, condiciones favorables y control.'},
+  {icono:'🧪', color:'#F9A825', titulo:'Fertilización balanceada del maíz', resumen:'Nitrógeno, fósforo y potasio: cuándo y cuánto aplicar.'},
+  {icono:'🚜', color:'#1976D2', titulo:'Manejo integrado de malezas', resumen:'Control cultural, mecánico y químico.'},
+];
+function renderBiblioteca(){
+  const cont = document.getElementById('lista-articulos');
+  cont.innerHTML = articulosDemo.map(a=>`
+    <div class="tarjeta-parcela" onclick="mostrarToast('${a.titulo}')">
+      <div class="foto-parcela" style="background:${a.color}1f; color:${a.color};">${a.icono}</div>
+      <div class="info-parcela"><h4 style="font-size:14px;">${a.titulo}</h4><div class="texto-sec">${a.resumen}</div></div>
+    </div>`).join('');
+}
+renderBiblioteca();
+
+/* ---------------- Calendario ---------------- */
+const eventosDemo = [
+  {icono:'💧', color:'#1976D2', titulo:'Riego parcela El Roble', tipo:'Riego', hecho:false},
+  {icono:'🧪', color:'#F9A825', titulo:'Fertilización La Esperanza', tipo:'Fertilización', hecho:false},
+  {icono:'🌾', color:'#388E3C', titulo:'Revisión de cosecha Las Flores', tipo:'Cosecha', hecho:true},
+];
+function renderEventos(){
+  const cont = document.getElementById('lista-eventos');
+  cont.innerHTML = eventosDemo.map((e,i)=>`
+    <div class="tarjeta-parcela" style="align-items:center;">
+      <div class="foto-parcela" style="width:46px;height:46px;background:${e.color}1f; color:${e.color}; font-size:18px;">${e.icono}</div>
+      <div class="info-parcela"><h4 style="font-size:14px;">${e.titulo}</h4><div class="texto-sec" style="color:${e.color}; font-size:11.5px;">${e.tipo}</div></div>
+      <input type="checkbox" ${e.hecho?'checked':''} onclick="mostrarToast('Actividad actualizada')" style="width:20px;height:20px; accent-color:var(--verde-oscuro);">
+    </div>`).join('');
+}
+renderEventos();
+
+/* ---------------- Notificaciones ---------------- */
+const notisDemo = [
+  {icono:'☁️', color:'#1976D2', titulo:'Lluvia en tu zona', mensaje:'Se detecta lluvia activa. Considera posponer el riego programado.', leida:false},
+  {icono:'🐛', color:'#D32F2F', titulo:'Riesgo de plaga', mensaje:'Condiciones favorables para gusano cogollero en tu región.', leida:false},
+  {icono:'💧', color:'#2E7D32', titulo:'Riego pendiente', mensaje:'La parcela El Roble tiene riego programado para hoy.', leida:false},
+  {icono:'🌾', color:'#388E3C', titulo:'Cosecha próxima', mensaje:'La parcela Las Flores está cerca de su fecha de cosecha.', leida:true},
+];
+function renderNotificaciones(){
+  const cont = document.getElementById('lista-notificaciones');
+  cont.innerHTML = notisDemo.map((n,i)=>`
+    <div class="tarjeta-parcela" style="background:${n.leida?'#fff':'var(--verde-pálido)'};" onclick="marcarLeida(${i})">
+      <div class="foto-parcela" style="background:${n.color}1f; color:${n.color}; font-size:18px;">${n.icono}</div>
+      <div class="info-parcela"><h4 style="font-size:14px;">${n.titulo}</h4><div class="texto-sec">${n.mensaje}</div></div>
+    </div>`).join('');
+}
+function marcarLeida(i){ notisDemo[i].leida = true; renderNotificaciones(); }
+function marcarTodasLeidas(){ notisDemo.forEach(n=>n.leida=true); renderNotificaciones(); mostrarToast('Todas marcadas como leídas'); }
+renderNotificaciones();
+
+/* ---------------- Inicializar chat al cargar ---------------- */
+reiniciarChat();
+</script>
+</body>
+</html>
